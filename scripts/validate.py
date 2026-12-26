@@ -52,7 +52,11 @@ def err(msg: str) -> None:
 
 def load_json(path: Path) -> dict | None:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        value = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(value, dict):
+            err(f"{path.relative_to(ROOT)}: expected a JSON object")
+            return None
+        return value
     except FileNotFoundError:
         err(f"{path.relative_to(ROOT)}: file not found")
     except json.JSONDecodeError as e:
@@ -200,6 +204,9 @@ def main() -> int:
 
     for i, entry in enumerate(entries):
         label = f"marketplace.json plugins[{i}]"
+        if not isinstance(entry, dict):
+            err(f"{label}: entry must be an object")
+            continue
         name = entry.get("name")
         if not name:
             err(f"{label}: missing 'name'")
